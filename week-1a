@@ -1,0 +1,76 @@
+a) Implement a basic client-server application using socket.
+
+Source Code for client communication (Python Program):
+
+import socket
+# Client code
+def start_client():
+ host = '127.0.0.1' # Localhost
+ port = 65432 # Server port
+ try:
+ # Create a socket object
+ client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+ # Connect to the server
+ client_socket.connect((host, port))
+ # Send "Connected..." message to the server
+ client_socket.sendall("Connected...".encode('utf-8'))
+ # Receive response from the server
+ data = client_socket.recv(1024).decode('utf-8')
+ print(f"Received from server: {data}")
+ except Exception as e:
+ print(f"An error occurred: {e}")
+ finally:
+ # Close the connection
+ client_socket.close()
+if __name__ == "__main__":
+ start_client()
+
+Source Code for server communication: 
+import socket
+# Server code
+def start_server():
+ host = '127.0.0.1' # Localhost
+ port = 65432 # Port to listen on
+ try:
+ # Create a socket object
+ server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+ # Bind the socket to the address and port
+ server_socket.bind((host, port))
+ print(f"Server started. Listening on {host}:{port}")
+ # Listen for incoming connections
+ server_socket.listen(5) # Allow up to 5 queued connections
+ print("Waiting for a connection...")
+ while True:
+ # Accept a connection
+ conn, addr = server_socket.accept()
+ print(f"Connected by {addr}")
+ try:
+ while True:
+ # Receive data from the client
+ data = conn.recv(1024)
+ if not data:
+ print("Connection closed by client.")
+ break
+ print(f"Received from Client: {data.decode()}")
+ # Send a static response to the client
+ response = "Connection established! Welcome to the server."
+ conn.sendall(response.encode())
+ except Exception as e:
+ print(f"An error occurred: {e}")
+ finally:
+ # Close the client connection
+ conn.close()
+ print(f"Connection with {addr} closed.")
+ except Exception as e:
+ print(f"An error occurred: {e}")
+ finally:
+ # Close the server socket
+ server_socket.close()
+if __name__ == "__main__":
+ start_server()
+
+How to Run:
+1. Run the server first:
+Open a terminal and run server.py
+2. Run the client next:
+Open another terminal and run client.py
